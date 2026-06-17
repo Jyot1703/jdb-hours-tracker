@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JDB Group – Site Hours Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JDB Hours">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --navy: #1a2744;
+    --navy-light: #243260;
+    --gold: #c8971e;
+    --gold-light: #e8b830;
+    --cream: #f5f3ee;
+    --white: #ffffff;
+    --green: #1a7a4a;
+    --green-light: #e8f5ee;
+    --red: #c0392b;
+    --red-light: #fdf0ee;
+    --grey: #6b7280;
+    --grey-light: #f3f4f6;
+    --border: #e5e7eb;
+    --text: #1a2744;
+    --text-light: #6b7280;
+    --shadow: 0 2px 12px rgba(26,39,68,0.10);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: white;
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(26,39,68,0.18);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header p { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .header-badge {
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 13px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--grey);
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--navy); border-bottom-color: var(--gold); }
+
+  /* CONTENT */
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-header h2 { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .card-body { padding: 16px; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text);
+    background: var(--white);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--navy); }
+  .form-group textarea { resize: none; height: 80px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* BUTTONS */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 13px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+    width: 100%;
+  }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:active { background: var(--navy-light); transform: scale(0.98); }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:active { background: var(--gold-light); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-red { background: var(--red); color: white; font-size: 13px; padding: 9px 14px; width: auto; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--navy);
+    color: var(--navy);
+  }
+  .btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+  .btn-row { display: flex; gap: 10px; }
+
+  /* SITE CARDS */
+  .site-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-left: 4px solid var(--gold);
+  }
+  .site-card.closed { border-left-color: var(--grey); opacity: 0.75; }
+  .site-card-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .site-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .site-address { font-size: 12px; color: var(--grey); margin-top: 2px; }
+  .site-total {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .site-total .amount { font-size: 16px; font-weight: 800; color: var(--green); }
+  .site-total .hrs { font-size: 11px; color: var(--grey); }
+  .site-status {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  .status-active { background: var(--green-light); color: var(--green); }
+  .status-closed { background: var(--grey-light); color: var(--grey); }
+
+  .site-card-actions {
+    padding: 0 16px 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* LOG ENTRIES */
+  .log-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-date { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .log-detail { font-size: 12px; color: var(--grey); margin-top: 2px; }
+  .log-amount { font-size: 14px; font-weight: 800; color: var(--green); }
+  .log-note { font-size: 11px; color: var(--grey); font-style: italic; margin-top: 3px; }
+  .log-delete { background: none; border: none; color: var(--red); font-size: 18px; cursor: pointer; padding: 4px 8px; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-value { font-size: 20px; font-weight: 800; color: var(--navy); }
+  .stat-label { font-size: 11px; color: var(--grey); margin-top: 2px; }
+
+  /* INVOICE PREVIEW */
+  .invoice-preview {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .invoice-header { display: flex; justify-content: space-between; margin-bottom: 16px; }
+  .invoice-company { font-size: 13px; }
+  .invoice-company strong { font-size: 16px; color: var(--navy); display: block; margin-bottom: 4px; }
+  .invoice-company span { color: var(--grey); font-size: 12px; line-height: 1.6; display: block; }
+  .invoice-meta { text-align: right; }
+  .invoice-meta .inv-num { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .invoice-meta span { color: var(--grey); font-size: 12px; display: block; }
+  .inv-divider { border: none; border-top: 2px solid var(--navy); margin: 12px 0; }
+  .inv-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--grey); letter-spacing: 0.5px; margin-bottom: 8px; }
+  .inv-bill-to { margin-bottom: 14px; }
+  .inv-bill-to strong { color: var(--navy); font-size: 13px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .inv-table th { background: var(--navy); color: white; padding: 8px; font-size: 11px; text-align: left; }
+  .inv-table td { padding: 8px; font-size: 12px; border-bottom: 1px solid var(--border); }
+  .inv-table tr:last-child td { border-bottom: none; }
+  .inv-totals { text-align: right; }
+  .inv-totals .row { display: flex; justify-content: flex-end; gap: 20px; padding: 4px 0; font-size: 13px; }
+  .inv-totals .total-row { font-weight: 800; font-size: 15px; color: var(--navy); border-top: 2px solid var(--navy); padding-top: 8px; margin-top: 4px; }
+  .inv-bank { background: var(--grey-light); border-radius: var(--radius-sm); padding: 12px; margin-top: 14px; font-size: 12px; }
+  .inv-bank strong { color: var(--navy); display: block; margin-bottom: 4px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal h2 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 16px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -2px 16px rgba(26,39,68,0.08);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    cursor: pointer;
+    color: var(--grey);
+    font-size: 11px;
+    font-weight: 600;
+    gap: 3px;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--navy); }
+  .nav-item svg { width: 22px; height: 22px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--grey);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--grey);
+    margin: 16px 0 8px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .chip-gold { background: #fff8e6; color: var(--gold); }
+
+  /* Sync indicator */
+  .sync-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--green-light);
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .sync-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .no-sheets {
+    background: #fff8e6;
+    border: 1.5px dashed var(--gold);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 13px;
+    color: var(--navy);
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>🏗️ JDB Group</h1>
+      <p>Better Living – Site Hours Tracker</p>
+    </div>
+    <div class="header-badge">$65/hr</div>
+  </div>
+</div>
+
+<!-- GOOGLE SHEETS SYNC STATUS -->
+<div class="sync-row" id="syncRow" style="display:none;">
+  <div class="sync-dot"></div>
+  <span>Connected to Google Sheets</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PAGE: SITES -->
+<div class="page active" id="page-sites">
+  <div class="stats-row" id="dashStats">
+    <div class="stat-box">
+      <div class="stat-value" id="statActive">0</div>
+      <div class="stat-label">Active Sites</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="statTotalHrs">0</div>
+      <div class="stat-label">Total Hrs</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="statTotalEarnings">$0</div>
+      <div class="stat-label">Total (ex GST)</div>
+    </div>
+  </div>
+
+  <div id="noSheets" class="no-sheets" style="display:none;">
+    ⚠️ <strong>Google Sheets not connected.</strong> Data is saved on this phone only. Tap <strong>Settings</strong> to connect.
+  </div>
+
+  <button class="btn btn-gold" onclick="openModal('addSiteModal')" style="margin-bottom:16px;">
+    ➕ Add New Site
+  </button>
+
+  <div class="section-title">Active Sites</div>
+  <div id="activeSitesList"></div>
+
+  <div class="section-title">Closed Sites</div>
+  <div id="closedSitesList"></div>
+</div>
+
+<!-- PAGE: LOG HOURS -->
+<div class="page" id="page-log">
+  <div class="card">
+    <div class="card-header"><h2>Log Hours for a Site</h2></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Select Site</label>
+        <select id="logSiteSelect">
+          <option value="">-- Choose active site --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="logDate">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>No. of Men</label>
+          <input type="number" id="logMen" placeholder="e.g. 3" min="1" max="20">
+        </div>
+        <div class="form-group">
+          <label>Hours Worked</label>
+          <input type="number" id="logHours" placeholder="e.g. 8" min="0.5" max="24" step="0.5">
+        </div>
+      </div>
+
+      <!-- Live calc -->
+      <div id="liveCalc" style="display:none; background:var(--green-light); border-radius:var(--radius-sm); padding:12px; margin-bottom:14px; text-align:center;">
+        <div style="font-size:12px; color:var(--grey);">Today's Amount</div>
+        <div id="liveAmount" style="font-size:22px; font-weight:800; color:var(--green);"></div>
+        <div id="liveFormula" style="font-size:11px; color:var(--grey);"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes (optional — e.g. worker names, site remarks)</label>
+        <textarea id="logNotes" placeholder="e.g. John, Mike, Raj on site today..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveLog()">💾 Save Hours</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: INVOICE -->
+<div class="page" id="page-invoice">
+  <div class="card">
+    <div class="card-header"><h2>Generate Invoice</h2></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Select Site</label>
+        <select id="invSiteSelect" onchange="loadInvoicePreview()">
+          <option value="">-- Choose a site --</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Invoice No.</label>
+          <input type="number" id="invNumber" value="342">
+        </div>
+        <div class="form-group">
+          <label>Issue Date</label>
+          <input type="date" id="invIssueDate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="invDueDate">
+      </div>
+      <div class="form-group">
+        <label>Bill To (Better Living – address)</label>
+        <input type="text" id="invBillTo" placeholder="e.g. Better Living – 83 Wilson St, Brunswick">
+      </div>
+      <button class="btn btn-gold" onclick="generateInvoice()" style="margin-bottom:10px;">👁️ Preview Invoice</button>
+    </div>
+  </div>
+
+  <div id="invoiceOutput" style="display:none;">
+    <div class="invoice-preview" id="invoiceHTML"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="shareWhatsApp()">📲 WhatsApp</button>
+      <button class="btn btn-primary" onclick="copyInvoice()">📋 Copy</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="card">
+    <div class="card-header"><h2>Google Sheets Sync</h2></div>
+    <div class="card-body">
+      <p style="font-size:13px; color:var(--grey); margin-bottom:14px;">Paste your Google Apps Script Web App URL below to enable auto-sync to Google Sheets.</p>
+      <div class="form-group">
+        <label>Apps Script URL</label>
+        <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/..." style="font-size:12px;">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Save & Connect</button>
+      <div id="sheetsStatus" style="margin-top:12px; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>App Info</h2></div>
+    <div class="card-body" style="font-size:13px; color:var(--grey); line-height:1.7;">
+      <p><strong style="color:var(--navy);">Company:</strong> JDB Group Pty Ltd</p>
+      <p><strong style="color:var(--navy);">ABN:</strong> 52 674 408 014</p>
+      <p><strong style="color:var(--navy);">Address:</strong> 9 Bindi Avenue, Melbourne VIC</p>
+      <p><strong style="color:var(--navy);">Rate:</strong> $65/hr + GST</p>
+      <p><strong style="color:var(--navy);">Client:</strong> Better Living</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Data</h2></div>
+    <div class="card-body">
+      <button class="btn btn-outline" onclick="exportCSV()" style="margin-bottom:10px;">📊 Export All Data (CSV)</button>
+      <button class="btn btn-red btn-sm" onclick="clearAllData()">🗑️ Clear All Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="showPage('sites',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Sites
+  </div>
+  <div class="nav-item" onclick="showPage('log',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Log Hours
+  </div>
+  <div class="nav-item" onclick="showPage('invoice',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    Invoice
+  </div>
+  <div class="nav-item" onclick="showPage('settings',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+    Settings
+  </div>
+</nav>
+
+<!-- ADD SITE MODAL -->
+<div class="modal-overlay" id="addSiteModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>➕ Add New Site</h2>
+    <div class="form-group">
+      <label>Site Name</label>
+      <input type="text" id="newSiteName" placeholder="e.g. Rouse Hill – Block A">
+    </div>
+    <div class="form-group">
+      <label>Site Address (optional)</label>
+      <input type="text" id="newSiteAddress" placeholder="e.g. 45 Builder St, Rouse Hill">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="addSite()">Add Site</button>
+      <button class="btn btn-outline" onclick="closeModal('addSiteModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW SITE MODAL -->
+<div class="modal-overlay" id="viewSiteModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="viewSiteContent"></div>
+    <button class="btn btn-outline" onclick="closeModal('viewSiteModal')" style="margin-top:10px;">Close</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let sites = JSON.parse(localStorage.getItem('jdb_sites') || '[]');
+let logs = JSON.parse(localStorage.getItem('jdb_logs') || '[]');
+let settings = JSON.parse(localStorage.getItem('jdb_settings') || '{"sheetsUrl":"","lastInvoice":341}');
+const RATE = 65;
+const GST = 0.1;
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('logDate').value = today;
+  document.getElementById('invIssueDate').value = today;
+  // Due date 14 days out
+  const due = new Date(); due.setDate(due.getDate() + 14);
+  document.getElementById('invDueDate').value = due.toISOString().split('T')[0];
+  document.getElementById('invNumber').value = settings.lastInvoice + 1;
+
+  // Load sheets URL
+  if (settings.sheetsUrl) {
+    document.getElementById('sheetsUrl').value = settings.sheetsUrl;
+    document.getElementById('syncRow').style.display = 'flex';
+    document.getElementById('noSheets').style.display = 'none';
+  } else {
+    document.getElementById('noSheets').style.display = 'block';
+  }
+
+  // Live calc listeners
+  ['logMen','logHours'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateLiveCalc);
+  });
+
+  renderAll();
+});
+
+function renderAll() {
+  renderSites();
+  populateSiteSelects();
+  updateStats();
+}
+
+// ===== PAGES =====
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ===== MODAL =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== SITES =====
+function addSite() {
+  const name = document.getElementById('newSiteName').value.trim();
+  if (!name) { showToast('Please enter a site name'); return; }
+  const site = {
+    id: Date.now().toString(),
+    name,
+    address: document.getElementById('newSiteAddress').value.trim(),
+    status: 'active',
+    createdAt: new Date().toISOString()
+  };
+  sites.push(site);
+  save();
+  document.getElementById('newSiteName').value = '';
+  document.getElementById('newSiteAddress').value = '';
+  closeModal('addSiteModal');
+  renderAll();
+  showToast('✅ Site added!');
+  syncToSheets('site', site);
+}
+
+function renderSites() {
+  const activeEl = document.getElementById('activeSitesList');
+  const closedEl = document.getElementById('closedSitesList');
+  activeEl.innerHTML = '';
+  closedEl.innerHTML = '';
+
+  const active = sites.filter(s => s.status === 'active');
+  const closed = sites.filter(s => s.status === 'closed');
+
+  if (active.length === 0) {
+    activeEl.innerHTML = '<div class="empty-state"><div class="icon">🏗️</div><p>No active sites yet.<br>Tap "Add New Site" to get started.</p></div>';
+  } else {
+    active.forEach(s => activeEl.appendChild(buildSiteCard(s)));
+  }
+
+  if (closed.length === 0) {
+    closedEl.innerHTML = '<div style="font-size:13px; color:var(--grey); padding:8px 0;">No closed sites.</div>';
+  } else {
+    closed.forEach(s => closedEl.appendChild(buildSiteCard(s)));
+  }
+}
+
+function buildSiteCard(site) {
+  const siteLogs = logs.filter(l => l.siteId === site.id);
+  const totalHrs = siteLogs.reduce((a, l) => a + (l.men * l.hours), 0);
+  const totalAmt = totalHrs * RATE;
+
+  const div = document.createElement('div');
+  div.className = 'site-card' + (site.status === 'closed' ? ' closed' : '');
+  div.innerHTML = `
+    <div class="site-card-header">
+      <div>
+        <div class="site-name">${site.name}</div>
+        ${site.address ? `<div class="site-address">📍 ${site.address}</div>` : ''}
+        <span class="site-status ${site.status === 'active' ? 'status-active' : 'status-closed'}">
+          ${site.status === 'active' ? '🟢 Active' : '⚫ Closed'}
+        </span>
+      </div>
+      <div class="site-total">
+        <div class="amount">$${totalAmt.toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+        <div class="hrs">${totalHrs.toFixed(1)} man-hrs • ${siteLogs.length} days</div>
+      </div>
+    </div>
+    <div class="site-card-actions">
+      <button class="btn btn-primary btn-sm" onclick="viewSite('${site.id}')">📋 View Logs</button>
+      ${site.status === 'active'
+        ? `<button class="btn btn-outline btn-sm" onclick="closeSite('${site.id}')">✅ Close Site</button>`
+        : `<button class="btn btn-outline btn-sm" onclick="reopenSite('${site.id}')">🔄 Reopen</button>`}
+      <button class="btn btn-red btn-sm" onclick="deleteSite('${site.id}')">🗑️</button>
+    </div>
+  `;
+  return div;
+}
+
+function closeSite(id) {
+  if (!confirm('Mark this site as closed?')) return;
+  sites = sites.map(s => s.id === id ? {...s, status:'closed'} : s);
+  save(); renderAll(); showToast('Site closed');
+}
+function reopenSite(id) {
+  sites = sites.map(s => s.id === id ? {...s, status:'active'} : s);
+  save(); renderAll(); showToast('Site reopened');
+}
+function deleteSite(id) {
+  if (!confirm('Delete this site and ALL its logs? This cannot be undone.')) return;
+  sites = sites.filter(s => s.id !== id);
+  logs = logs.filter(l => l.siteId !== id);
+  save(); renderAll(); showToast('Site deleted');
+}
+
+function viewSite(id) {
+  const site = sites.find(s => s.id === id);
+  const siteLogs = logs.filter(l => l.siteId === id).sort((a,b) => new Date(b.date) - new Date(a.date));
+  const totalHrs = siteLogs.reduce((a,l) => a + (l.men * l.hours), 0);
+  const totalAmt = totalHrs * RATE;
+
+  let logsHTML = '';
+  if (siteLogs.length === 0) {
+    logsHTML = '<p style="color:var(--grey);font-size:13px;">No hours logged yet.</p>';
+  } else {
+    logsHTML = siteLogs.map(l => {
+      const amt = l.men * l.hours * RATE;
+      const d = new Date(l.date + 'T00:00:00').toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'});
+      return `
+        <div class="log-entry">
+          <div>
+            <div class="log-date">📅 ${d}</div>
+            <div class="log-detail">${l.men} men × ${l.hours} hrs = ${l.men * l.hours} man-hrs</div>
+            ${l.notes ? `<div class="log-note">📝 ${l.notes}</div>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="log-amount">$${amt.toLocaleString('en-AU',{minimumFractionDigits:2})}</div>
+            <button class="log-delete" onclick="deleteLog('${l.id}','${id}')">×</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('viewSiteContent').innerHTML = `
+    <h2>📋 ${site.name}</h2>
+    ${site.address ? `<p style="font-size:12px;color:var(--grey);margin-bottom:12px;">📍 ${site.address}</p>` : ''}
+    <div style="background:var(--green-light);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;display:flex;justify-content:space-between;">
+      <div><div style="font-size:11px;color:var(--grey);">Total Man-Hrs</div><div style="font-size:18px;font-weight:800;color:var(--navy);">${totalHrs.toFixed(1)}</div></div>
+      <div style="text-align:right;"><div style="font-size:11px;color:var(--grey);">Total (ex GST)</div><div style="font-size:18px;font-weight:800;color:var(--green);">$${totalAmt.toLocaleString('en-AU',{minimumFractionDigits:2})}</div></div>
+    </div>
+    <div class="inv-section-title">Daily Logs</div>
+    ${logsHTML}
+  `;
+  openModal('viewSiteModal');
+}
+
+function deleteLog(logId, siteId) {
+  if (!confirm('Delete this log entry?')) return;
+  logs = logs.filter(l => l.id !== logId);
+  save();
+  viewSite(siteId); // refresh modal
+  renderAll();
+  showToast('Log deleted');
+}
+
+// ===== LOG HOURS =====
+function updateLiveCalc() {
+  const men = parseFloat(document.getElementById('logMen').value) || 0;
+  const hrs = parseFloat(document.getElementById('logHours').value) || 0;
+  if (men > 0 && hrs > 0) {
+    const amt = men * hrs * RATE;
+    document.getElementById('liveCalc').style.display = 'block';
+    document.getElementById('liveAmount').textContent = '$' + amt.toLocaleString('en-AU',{minimumFractionDigits:2});
+    document.getElementById('liveFormula').textContent = `${men} men × ${hrs} hrs × $${RATE} = $${amt.toFixed(2)}`;
+  } else {
+    document.getElementById('liveCalc').style.display = 'none';
+  }
+}
+
+function saveLog() {
+  const siteId = document.getElementById('logSiteSelect').value;
+  const date = document.getElementById('logDate').value;
+  const men = parseFloat(document.getElementById('logMen').value);
+  const hours = parseFloat(document.getElementById('logHours').value);
+  const notes = document.getElementById('logNotes').value.trim();
+
+  if (!siteId) { showToast('⚠️ Please select a site'); return; }
+  if (!date) { showToast('⚠️ Please enter a date'); return; }
+  if (!men || men < 1) { showToast('⚠️ Please enter number of men'); return; }
+  if (!hours || hours < 0.5) { showToast('⚠️ Please enter hours worked'); return; }
+
+  const log = { id: Date.now().toString(), siteId, date, men, hours, notes, createdAt: new Date().toISOString() };
+  logs.push(log);
+  save();
+  renderAll();
+  showToast('✅ Hours saved!');
+  syncToSheets('log', log);
+
+  // Reset form
+  document.getElementById('logMen').value = '';
+  document.getElementById('logHours').value = '';
+  document.getElementById('logNotes').value = '';
+  document.getElementById('liveCalc').style.display = 'none';
+}
+
+// ===== INVOICE =====
+function loadInvoicePreview() { /* triggered on select */ }
+
+function generateInvoice() {
+  const siteId = document.getElementById('invSiteSelect').value;
+  if (!siteId) { showToast('Please select a site'); return; }
+
+  const site = sites.find(s => s.id === siteId);
+  const siteLogs = logs.filter(l => l.siteId === siteId).sort((a,b) => new Date(a.date) - new Date(b.date));
+  if (siteLogs.length === 0) { showToast('No hours logged for this site'); return; }
+
+  const invNum = document.getElementById('invNumber').value;
+  const issueDate = document.getElementById('invIssueDate').value;
+  const dueDate = document.getElementById('invDueDate').value;
+  const billTo = document.getElementById('invBillTo').value || 'Better Living';
+
+  const subtotal = siteLogs.reduce((a,l) => a + (l.men * l.hours * RATE), 0);
+  const gst = subtotal * GST;
+  const total = subtotal + gst;
+
+  const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'});
+  const fmtAUD = n => '$' + n.toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const rows = siteLogs.map(l => {
+    const manHrs = l.men * l.hours;
+    const amt = manHrs * RATE;
+    return `<tr>
+      <td>${fmtDate(l.date)}</td>
+      <td>${l.men}</td>
+      <td>${l.hours}</td>
+      <td>${manHrs}</td>
+      <td>${fmtAUD(amt)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('invoiceHTML').innerHTML = `
+    <div class="invoice-header">
+      <div class="invoice-company">
+        <strong>JDB Group Pty Ltd</strong>
+        <span>9 Bindi Avenue, Melbourne VIC, Australia</span>
+        <span>ABN: 52 674 408 014</span>
+        <span>jdbgroup01@gmail.com</span>
+      </div>
+      <div class="invoice-meta">
+        <div class="inv-num">TAX INVOICE</div>
+        <span><strong>Invoice #${invNum}</strong></span>
+        <span>Issue: ${fmtDate(issueDate)}</span>
+        <span>Due: ${fmtDate(dueDate)}</span>
+      </div>
+    </div>
+    <hr class="inv-divider">
+    <div class="inv-bill-to">
+      <div class="inv-section-title">Bill To</div>
+      <strong>${billTo}</strong><br>
+      <span style="font-size:12px;color:var(--grey);">${site.address || site.name}</span>
+    </div>
+    <div class="inv-section-title">Site: ${site.name}</div>
+    <table class="inv-table">
+      <thead><tr><th>Date</th><th>Men</th><th>Hrs</th><th>Man-Hrs</th><th>Amount</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="inv-totals">
+      <div class="row"><span>Subtotal</span><span>${fmtAUD(subtotal)}</span></div>
+      <div class="row"><span>GST (10%)</span><span>${fmtAUD(gst)}</span></div>
+      <div class="row total-row"><span>TOTAL (AUD)</span><span>${fmtAUD(total)}</span></div>
+    </div>
+    <div class="inv-bank">
+      <strong>💳 Payment Details</strong>
+      Bank: Westpac &nbsp;|&nbsp; BSB: 033-695 &nbsp;|&nbsp; Account: 719839<br>
+      Account Name: JDB Group Pty Ltd &nbsp;|&nbsp; Due: ${fmtDate(dueDate)}
+    </div>
+  `;
+
+  document.getElementById('invoiceOutput').style.display = 'block';
+  // Save last invoice number
+  settings.lastInvoice = parseInt(invNum);
+  save();
+  showToast('Invoice generated!');
+}
+
+function shareWhatsApp() {
+  const siteId = document.getElementById('invSiteSelect').value;
+  const site = sites.find(s => s.id === siteId);
+  const siteLogs = logs.filter(l => l.siteId === siteId).sort((a,b) => new Date(a.date) - new Date(b.date));
+  const invNum = document.getElementById('invNumber').value;
+  const billTo = document.getElementById('invBillTo').value || 'Better Living';
+  const dueDate = document.getElementById('invDueDate').value;
+
+  const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', {day:'numeric',month:'short'});
+  const fmtAUD = n => '$' + n.toLocaleString('en-AU', {minimumFractionDigits:2});
+
+  let lines = `*TAX INVOICE – JDB Group Pty Ltd*\n`;
+  lines += `Invoice #${invNum} | ABN: 52 674 408 014\n`;
+  lines += `Bill To: ${billTo}\n`;
+  lines += `Site: ${site.name}\n`;
+  lines += `─────────────────────\n`;
+
+  let subtotal = 0;
+  siteLogs.forEach(l => {
+    const amt = l.men * l.hours * RATE;
+    subtotal += amt;
+    lines += `${fmtDate(l.date)}: ${l.men} men × ${l.hours}hrs = ${fmtAUD(amt)}\n`;
+  });
+
+  const gst = subtotal * GST;
+  const total = subtotal + gst;
+  lines += `─────────────────────\n`;
+  lines += `Subtotal: ${fmtAUD(subtotal)}\n`;
+  lines += `GST (10%): ${fmtAUD(gst)}\n`;
+  lines += `*TOTAL: ${fmtAUD(total)}*\n`;
+  lines += `─────────────────────\n`;
+  lines += `💳 Westpac BSB: 033-695 | Acc: 719839\n`;
+  lines += `Due: ${new Date(dueDate + 'T00:00:00').toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'})}`;
+
+  const url = 'https://wa.me/?text=' + encodeURIComponent(lines);
+  window.open(url, '_blank');
+}
+
+function copyInvoice() {
+  const el = document.getElementById('invoiceHTML');
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('📋 Copied!')).catch(() => showToast('Could not copy'));
+}
+
+// ===== STATS =====
+function updateStats() {
+  const active = sites.filter(s => s.status === 'active').length;
+  const totalHrs = logs.reduce((a,l) => a + (l.men * l.hours), 0);
+  const totalAmt = totalHrs * RATE;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statTotalHrs').textContent = totalHrs.toFixed(0);
+  document.getElementById('statTotalEarnings').textContent = totalAmt >= 1000 ? '$' + (totalAmt/1000).toFixed(1) + 'k' : '$' + totalAmt.toFixed(0);
+}
+
+// ===== POPULATE SELECTS =====
+function populateSiteSelects() {
+  const activeSites = sites.filter(s => s.status === 'active');
+  const allSites = sites;
+
+  ['logSiteSelect'].forEach(id => {
+    const el = document.getElementById(id);
+    const val = el.value;
+    el.innerHTML = '<option value="">-- Choose active site --</option>';
+    activeSites.forEach(s => el.innerHTML += `<option value="${s.id}">${s.name}</option>`);
+    el.value = val;
+  });
+
+  const invEl = document.getElementById('invSiteSelect');
+  const invVal = invEl.value;
+  invEl.innerHTML = '<option value="">-- Choose a site --</option>';
+  allSites.forEach(s => invEl.innerHTML += `<option value="${s.id}">${s.name}${s.status==='closed'?' (Closed)':''}</option>`);
+  invEl.value = invVal;
+}
+
+// ===== SETTINGS =====
+function saveSettings() {
+  const url = document.getElementById('sheetsUrl').value.trim();
+  settings.sheetsUrl = url;
+  save();
+  if (url) {
+    document.getElementById('syncRow').style.display = 'flex';
+    document.getElementById('noSheets').style.display = 'none';
+    document.getElementById('sheetsStatus').innerHTML = '<span style="color:var(--green);font-weight:600;">✅ Connected!</span>';
+    showToast('✅ Google Sheets connected!');
+  } else {
+    document.getElementById('syncRow').style.display = 'none';
+    document.getElementById('noSheets').style.display = 'block';
+    document.getElementById('sheetsStatus').innerHTML = '';
+  }
+}
+
+// ===== GOOGLE SHEETS SYNC =====
+async function syncToSheets(type, data) {
+  if (!settings.sheetsUrl) return;
+  try {
+    await fetch(settings.sheetsUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, data })
+    });
+  } catch(e) { console.log('Sheets sync failed:', e); }
+}
+
+// ===== EXPORT CSV =====
+function exportCSV() {
+  let csv = 'Site Name,Site Address,Date,Men,Hours,Man-Hrs,Amount (ex GST),Notes\n';
+  logs.forEach(l => {
+    const site = sites.find(s => s.id === l.siteId);
+    const manHrs = l.men * l.hours;
+    const amt = manHrs * RATE;
+    csv += `"${site?.name||''}","${site?.address||''}","${l.date}",${l.men},${l.hours},${manHrs},${amt.toFixed(2)},"${l.notes||''}"\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'JDB_BetterLiving_Hours.csv'; a.click();
+  showToast('CSV exported!');
+}
+
+// ===== CLEAR DATA =====
+function clearAllData() {
+  if (!confirm('Delete ALL sites and logs? This cannot be undone.')) return;
+  sites = []; logs = [];
+  save(); renderAll(); showToast('All data cleared');
+}
+
+// ===== SAVE =====
+function save() {
+  localStorage.setItem('jdb_sites', JSON.stringify(sites));
+  localStorage.setItem('jdb_logs', JSON.stringify(logs));
+  localStorage.setItem('jdb_settings', JSON.stringify(settings));
+}
+</script>
+</body>
+</html>
