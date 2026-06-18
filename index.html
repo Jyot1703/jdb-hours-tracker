@@ -409,6 +409,26 @@
     color: var(--navy);
     margin-bottom: 14px;
   }
+
+  .btn-print { background: #7c3aed; color: white; }
+  .btn-print:active { background: #6d28d9; }
+
+  /* PRINT STYLES */
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      background: white;
+      padding: 24px;
+      font-size: 12px;
+      font-family: -apple-system, sans-serif;
+    }
+    .header, .bottom-nav, .tabs, #invoiceOutput .btn-row,
+    .modal-overlay, .toast { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -541,10 +561,15 @@
   </div>
 
   <div id="invoiceOutput" style="display:none;">
-    <div class="invoice-preview" id="invoiceHTML"></div>
-    <div class="btn-row">
+    <div id="printArea">
+      <div class="invoice-preview" id="invoiceHTML"></div>
+    </div>
+    <div class="btn-row" style="margin-bottom:8px;">
+      <button class="btn btn-print" onclick="printInvoice()">🖨️ Save as PDF</button>
       <button class="btn btn-green" onclick="shareWhatsApp()">📲 WhatsApp</button>
-      <button class="btn btn-primary" onclick="copyInvoice()">📋 Copy</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="copyInvoice()">📋 Copy Text</button>
     </div>
   </div>
 </div>
@@ -994,6 +1019,10 @@ function shareWhatsApp() {
   window.open(url, '_blank');
 }
 
+function printInvoice() {
+  window.print();
+}
+
 function copyInvoice() {
   const el = document.getElementById('invoiceHTML');
   const text = el.innerText;
@@ -1051,6 +1080,12 @@ function saveSettings() {
 async function syncToSheets(type, data) {
   if (!settings.sheetsUrl) return;
   try {
+    // Enrich log with site name
+    if (type === 'log') {
+      const site = sites.find(s => s.id === data.siteId);
+      data.siteName = site ? site.name : '';
+      data.siteAddress = site ? site.address : '';
+    }
     await fetch(settings.sheetsUrl, {
       method: 'POST',
       mode: 'no-cors',
